@@ -1,6 +1,6 @@
-# Not-Duschen Manager V1.3.5
+# Not-Duschen Manager V1.3.6
 
-Installierbare iPhone-Web-App (PWA) zur monatlichen Dokumentation von Körpernotduschen. Die App arbeitet clientseitig, ohne Benutzerkonto, Backend, CDN oder Build-Schritt. Diese Dokumentation beschreibt den Entwicklungsstand V1.3.5; der tatsächlich veröffentlichte Stand ist im GitHub-Pages-Deployment ersichtlich.
+Installierbare iPhone-Web-App (PWA) zur monatlichen Dokumentation von Körpernotduschen. Die App arbeitet clientseitig, ohne Benutzerkonto, Backend, CDN oder Build-Schritt. Diese Dokumentation beschreibt den Entwicklungsstand V1.3.6; der tatsächlich veröffentlichte Stand ist im GitHub-Pages-Deployment ersichtlich.
 
 **App:** https://mabo3d.github.io/Not-Duschen-Manager/
 
@@ -67,7 +67,7 @@ Die Messwert-Historie zeigt archivierte Volumenströme und den jeweils gespeiche
 
 Im Stammdateneditor eine Anlage auswählen bzw. den QR-Button neben „Bearbeiten“ antippen. Das QR-Etikett kann als PNG gespeichert oder geteilt werden. Der QR-Code enthält nur die Anlagen-ID, beispielsweise TEST-ND-01 (fiktiv). Ältere Codes mit dem Präfix NDM:1: bleiben im App-Scanner lesbar, müssen für die reine Textanzeige in fremden Scannern aber neu erzeugt werden.
 
-Im Prüfprotokoll den stets zugänglichen Scanner-Button wählen. „Kamera starten“ aktiviert die Kamera nach Freigabe. Alternativ die vollständige Anlagen-ID direkt in das Feld „Anlagen-ID manuell eingeben“ eintragen und mit „Anlage öffnen“ oder der Eingabetaste bestätigen. Alternativ unter „Gültige Anlagen-ID auswählen“ eine ID aus der Anlagenliste des aktuellen Entwurfs wählen; sie wird ins Eingabefeld übertragen. Unbekannte IDs werden mit einem Hinweis auf den aktuellen Bestand abgelehnt. Nach einem Stammdatenimport kann ein alter Entwurf weiterhin alte IDs enthalten. Eine laufende Prüfung ist erforderlich, um direkt das Messfenster zu öffnen. Die Kameraauswertung erfolgt lokal; keine Bildübertragung.
+Im Prüfprotokoll den stets zugänglichen Scanner-Button wählen. „Kamera starten“ aktiviert die Kamera nach Freigabe. Alternativ die vollständige Anlagen-ID direkt in das Feld „Anlagen-ID manuell eingeben“ eintragen und mit „Anlage öffnen“ oder der Eingabetaste bestätigen. Alternativ unter „Gültige Anlagen-ID auswählen“ eine ID aus der Anlagenliste des aktuellen Entwurfs wählen; sie wird ins Eingabefeld übertragen. Unbekannte IDs werden mit einem Hinweis auf den aktuellen Bestand abgelehnt. Nach einem Stammdatenimport kann ein alter Entwurf weiterhin alte IDs enthalten. Eine laufende Prüfung ist erforderlich, um direkt das Messfenster zu öffnen. Die Kameraauswertung erfolgt lokal; keine Bildübertragung. Nach erfolgreicher QR-Erkennung oder manueller Auswahl wird der bestehende Dialog direkt zum Messfenster umgebaut. Der Timer wird wie bei der direkten Auswahl über die Etagenübersicht über „Timer starten“ gestartet.
 
 Stammdateneditor: Anlagen-ID beim Hinzufügen eindeutig vergeben. Bestehende IDs sind im Editor unveränderlich; Bezeichnung und Etage sind editierbar. Entfernen betrifft nur zukünftige Prüfungen. Entwürfe und Archive behalten ihre Anlagenlisten. Ein Import mit anderen IDs stellt keine automatische Migration historischer Messwerte dar.
 
@@ -138,7 +138,7 @@ IndexedDB: Datenbank notduschen-manager, Schema-Version 1, Object Store state. N
 
 ## Offline, Dateifreigabe und Datenschutz
 
-Service Worker speichert die App-Dateien inklusive QR-Bibliotheken. Nach erfolgreichem Cache-Aufbau sind lokale Kernfunktionen einschließlich PDF und QR offline vorgesehen. Beim Update muss die Cache-Version erhöht werden (aktuell notduschen-manager-v1.3.5).
+Service Worker speichert die App-Dateien inklusive QR-Bibliotheken. Nach erfolgreichem Cache-Aufbau sind lokale Kernfunktionen einschließlich PDF und QR offline vorgesehen. Beim Update muss die Cache-Version erhöht werden (aktuell notduschen-manager-v1.3.6).
 
 Nach PDF- oder JSON-Erzeugung zeigt die App einen Dateidialog. „Teilen – Outlook / Teams“ öffnet das native Teilen-Menü mit der tatsächlichen Datei, sofern Web Share API und Ziel-App dies unterstützen. Empfänger/Chat auswählen und Versand selbst bestätigen. Alternativ „In Dateien speichern / Download“ und manuell anhängen. Der tatsächliche Versand erfordert eine Verbindung; Unternehmensrichtlinien können die Freigabe einschränken.
 
@@ -160,6 +160,8 @@ Geräteverlust, Browser-/OS-Bereinigung und App-Löschung können Daten entferne
 | 1.3.4 | Abteilung statt Standort/Abteilung, private JSON mit Firmenangaben und Prüfername, gemeinsame Einstellungsseite mit einem Speichern-Button, QR-Scanner oben und sticky |
 
 | 1.3.5 | Prüfgrundlagen in Folgezeile, Auswahl gültiger Anlagen-IDs im QR-Dialog, laufenden Prüfentwurf mit Sicherheitsabfrage löschen |
+
+| 1.3.6 | Fehlerkorrektur: Timer nach QR-Eingabe, ID-Auswahl oder Kamerascan; direkter Dialogwechsel ohne verzögertes Schließereignis |
 
 Die Historie dient der Versionsnachvollziehbarkeit; maßgeblich für die Bedienung sind die obigen aktuellen Abschnitte.
 
