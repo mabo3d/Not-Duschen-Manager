@@ -1,4 +1,4 @@
-# V1.3.6 – Test- und Freigabeplan
+# V1.3.7 – Test- und Freigabeplan
 
 Alle Tests mit synthetischen Anlagen, Firmenangaben, Logos, Prüfernamen und Messwerten durchführen. Keine privaten Daten im Repository, in Actions-Logs oder öffentlichen Testartefakten hinterlegen.
 
@@ -33,6 +33,7 @@ GitHub Actions prüft Syntax, Offline-Dateiliste, Stammdatenvalidierung und die 
 | QR-PNG | Etikett erzeugen, PNG exportieren; fremder Scanner liest ausschließlich die Anlagen-ID. |
 | QR-Scanner | Neuen Code, alten NDM:1:-Code und manuelle vollständige ID (auch Eingabetaste) testen; unbekannte ID ablehnen; Auswahl gültiger IDs aus dem Entwurf prüfen (auch bei abweichenden Stammdaten); Kamera beim Schließen beenden. |
 | QR → Timer | Anlage über manuelle ID (Button und Eingabetaste), Auswahlliste und Kamerascan öffnen; Timer jeweils starten, 3 s Vorlauf und vollständigen Lauf prüfen. Abbruch, Schließen und erneutes Öffnen sowie direkten Einstieg über die Etagenübersicht prüfen. |
+| Timer-Regressionsprüfung | Start zeigt sofort 00:03; 30/60 s vollständig ablaufen lassen; während Vorlauf und Messung abbrechen, erneut starten; alte Callback-Aufrufe dürfen neuen Lauf nicht beeinflussen. Bei Audio-/Wake-Lock-Fehler muss der Countdown weiterlaufen. Version im Kopf kontrollieren. |
 | Signierung | Keine Abfrage zu Prüfungsbeginn; beim Entwurf-PDF/Abschluss vorausgefüllten Namen prüfen und unterschreiben. Name bleibt als Standard erhalten. Messwertänderung entfernt alte Entwurfssignatur. |
 | Archivierung | Unvollständige Prüfung nicht abschließen; vollständige Prüfung signieren, archivieren und PDF erstellen; Archiv erneut exportieren ohne neue Unterschrift. |
 | PDF | Richtige Kopfzeile, Monatstitel, Prüfzeitraum, Abteilung, Prüfgrundlagen in eigener Folgezeile vor Mindestvolumenstrom, Logofeld rechts, ID/Standort/Prüfdatum/l/min/Status. Keine Spalten Rohvolumen/Timer und keine Messdauer im Kopf. |
@@ -41,8 +42,8 @@ GitHub Actions prüft Syntax, Offline-Dateiliste, Stammdatenvalidierung und die 
 | Teilen | PDF, private JSON und Backup über iOS-Teilen an berechtigten Testempfänger übergeben; Outlook/Teams sowie manuellen Dateianhang testen. |
 | Offline | Nach „Offline bereit“ Flugmodus und WLAN aus, App beenden/neu öffnen; Prüfung, Timer, QR, Historie, Kalender, PDF und lokale Exporte testen. |
 | Vollbackup | Einstellungen, 60-s-Messungen, Prüfmonat, individuelle Daten, Entwurf und Archive exportieren/wiederherstellen; ungültige Dateien ablehnen. |
-| Upgrade | Backup vor Update; V1.3.5 → V1.3.6 unter gleicher URL, Daten erhalten, neuer Cache aktiv. Ältere Backups ohne duration/month/brand weiterhin testen. |
+| Upgrade | Backup vor Update; V1.3.6 → V1.3.7 unter gleicher URL, Daten erhalten, neuer Cache aktiv. Ältere Backups ohne duration/month/brand weiterhin testen. |
 
 ## Freigabestatus
 
-Die Tabelle ist eine Abnahme-Checkliste, keine Bestätigung bestandener Tests. Einzelne Nutzer-Rückmeldungen zu früheren Versionen sind vorhanden; eine vollständige dokumentierte Abnahme von V1.3.6 liegt noch nicht vor. Insbesondere reale iPhone-Bedienung, Kamera, Timer/Audio, PDF-Layout, IndexedDB und Offline-Neustart vor produktiver Nutzung prüfen. Ergebnisse mit Datum, iOS-Version, App-Version und Testgerät dokumentieren.
+Die Tabelle ist eine Abnahme-Checkliste, keine Bestätigung bestandener Tests. Einzelne Nutzer-Rückmeldungen zu früheren Versionen sind vorhanden; eine vollständige dokumentierte Abnahme von V1.3.7 liegt noch nicht vor. Insbesondere reale iPhone-Bedienung, Kamera, Timer/Audio, PDF-Layout, IndexedDB und Offline-Neustart vor produktiver Nutzung prüfen. Ergebnisse mit Datum, iOS-Version, App-Version und Testgerät dokumentieren.
