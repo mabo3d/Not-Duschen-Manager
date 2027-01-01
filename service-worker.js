@@ -1,4 +1,4 @@
-const CACHE='notduschen-manager-v1.3.5';
+const CACHE='notduschen-manager-v1.3.6';
 const ASSETS=['./','./index.html','./style.css','./app.js','./features-v13.js','./qr-v13.js','./vendor/qrcode.js','./vendor/jsQR.js','./pdf.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('notduschen-manager-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
