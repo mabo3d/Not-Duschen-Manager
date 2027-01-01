@@ -1,6 +1,6 @@
-# Not-Duschen Manager V1.3.4
+# Not-Duschen Manager V1.3.5
 
-Installierbare iPhone-Web-App (PWA) zur monatlichen Dokumentation von Körpernotduschen. Die App arbeitet clientseitig, ohne Benutzerkonto, Backend, CDN oder Build-Schritt. Diese Dokumentation beschreibt den Entwicklungsstand V1.3.4; der tatsächlich veröffentlichte Stand ist im GitHub-Pages-Deployment ersichtlich.
+Installierbare iPhone-Web-App (PWA) zur monatlichen Dokumentation von Körpernotduschen. Die App arbeitet clientseitig, ohne Benutzerkonto, Backend, CDN oder Build-Schritt. Diese Dokumentation beschreibt den Entwicklungsstand V1.3.5; der tatsächlich veröffentlichte Stand ist im GitHub-Pages-Deployment ersichtlich.
 
 **App:** https://mabo3d.github.io/Not-Duschen-Manager/
 
@@ -46,6 +46,10 @@ Status: Offen (noch nicht geprüft), OK (Volumenstrom mindestens so hoch wie der
 
 Timer im Vordergrund betreiben. Hintergrundwechsel oder größere Ausführungsunterbrechungen führen zum Abbruch; Messung neu starten. Bildschirm-Wachhaltung (Wake Lock) und Töne sind abhängig von Browser, iOS und Geräteeinstellungen und vor Einsatz zu testen.
 
+### Prüfentwurf löschen und neu beginnen
+
+Am Ende des laufenden Prüfprotokolls „Prüfentwurf löschen“ wählen. Vorher ein vollständiges JSON-Backup erstellen. Die Sicherheitsabfrage nennt die Zahl der gespeicherten Messungen. Erst nach Bestätigung wird der Entwurf lokal gelöscht; Messungen und Signatur des Entwurfs gehen verloren. Archiv, Anlagenstammdaten und Einstellungen bleiben erhalten. Anschließend öffnet sich der Prüfkalender. Den offenen Monat erneut wählen, um ein neues Protokoll mit dem aktuellen Anlagenbestand anzulegen. Archivierte Protokolle können mit dieser Funktion nicht gelöscht werden. Ist der Monat bereits archiviert, öffnet der Kalender weiterhin das Archiv.
+
 ## Prüfkalender und Messwert-Historie
 
 Der Kalender beginnt am 01.01.2027, öffnet das aktuelle Jahr (mindestens 2027) und erlaubt Navigation in spätere Jahre. Das Zurückblättern vor 2027 ist gesperrt; ältere archivierte Daten werden nicht gelöscht.
@@ -55,7 +59,7 @@ Der Kalender beginnt am 01.01.2027, öffnet das aktuelle Jahr (mindestens 2027) 
 - Archiviert: gespeicherte Monatsprotokolle anzeigen.
 - Geplant: zukünftiger Monat; kein direkter Prüfstart.
 
-Es kann jeweils ein Entwurf gleichzeitig bearbeitet werden. Ein offener Entwurf eines anderen Monats wird nicht überschrieben; zuerst abschließen. Neue Protokolle speichern den Prüfmonat (YYYY-MM) unabhängig vom tatsächlichen Einzelprüfdatum. Auch bei einer späteren Durchführung bleibt die Zuordnung zum vorgesehenen Monat und der PDF-Monatstitel erhalten. Ältere Protokolle ohne expliziten Prüfmonat werden anhand ihrer Prüfdaten eingeordnet.
+Es kann jeweils ein Entwurf gleichzeitig bearbeitet werden. Ein offener Entwurf eines anderen Monats wird nicht überschrieben; zuerst abschließen oder bewusst löschen. Neue Protokolle speichern den Prüfmonat (YYYY-MM) unabhängig vom tatsächlichen Einzelprüfdatum. Auch bei einer späteren Durchführung bleibt die Zuordnung zum vorgesehenen Monat und der PDF-Monatstitel erhalten. Ältere Protokolle ohne expliziten Prüfmonat werden anhand ihrer Prüfdaten eingeordnet.
 
 Die Messwert-Historie zeigt archivierte Volumenströme und den jeweils gespeicherten Grenzwert pro stabiler Anlagen-ID in Diagramm und Tabelle. Sie verwendet das jeweilige Einzelprüfdatum. Änderungen von Raumname oder Etage unter derselben ID unterbrechen die Historie nicht.
 
@@ -63,7 +67,7 @@ Die Messwert-Historie zeigt archivierte Volumenströme und den jeweils gespeiche
 
 Im Stammdateneditor eine Anlage auswählen bzw. den QR-Button neben „Bearbeiten“ antippen. Das QR-Etikett kann als PNG gespeichert oder geteilt werden. Der QR-Code enthält nur die Anlagen-ID, beispielsweise TEST-ND-01 (fiktiv). Ältere Codes mit dem Präfix NDM:1: bleiben im App-Scanner lesbar, müssen für die reine Textanzeige in fremden Scannern aber neu erzeugt werden.
 
-Im Prüfprotokoll den stets zugänglichen Scanner-Button wählen. „Kamera starten“ aktiviert die Kamera nach Freigabe. Alternativ die vollständige Anlagen-ID direkt in das Feld „Anlagen-ID manuell eingeben“ eintragen und mit „Anlage öffnen“ oder der Eingabetaste bestätigen. Unbekannte IDs werden abgelehnt. Eine laufende Prüfung ist erforderlich, um direkt das Messfenster zu öffnen. Die Kameraauswertung erfolgt lokal; keine Bildübertragung.
+Im Prüfprotokoll den stets zugänglichen Scanner-Button wählen. „Kamera starten“ aktiviert die Kamera nach Freigabe. Alternativ die vollständige Anlagen-ID direkt in das Feld „Anlagen-ID manuell eingeben“ eintragen und mit „Anlage öffnen“ oder der Eingabetaste bestätigen. Alternativ unter „Gültige Anlagen-ID auswählen“ eine ID aus der Anlagenliste des aktuellen Entwurfs wählen; sie wird ins Eingabefeld übertragen. Unbekannte IDs werden mit einem Hinweis auf den aktuellen Bestand abgelehnt. Nach einem Stammdatenimport kann ein alter Entwurf weiterhin alte IDs enthalten. Eine laufende Prüfung ist erforderlich, um direkt das Messfenster zu öffnen. Die Kameraauswertung erfolgt lokal; keine Bildübertragung.
 
 Stammdateneditor: Anlagen-ID beim Hinzufügen eindeutig vergeben. Bestehende IDs sind im Editor unveränderlich; Bezeichnung und Etage sind editierbar. Entfernen betrifft nur zukünftige Prüfungen. Entwürfe und Archive behalten ihre Anlagenlisten. Ein Import mit anderen IDs stellt keine automatische Migration historischer Messwerte dar.
 
@@ -92,7 +96,7 @@ Das PDF ist ein lokal erzeugtes, hochauflösendes A4-Bild-PDF (PDF 1.4, Text nic
 
 - Kopfzeile „NOT-DUSCHEN PRÜFDOKUMENTATION“.
 - Titel „Prüfprotokoll [Monat]“; unfertige Protokolle zusätzlich als ENTWURF gekennzeichnet.
-- Prüfzeitraum, Unternehmen, Abteilung, Prüfgrundlagen, danach Mindestvolumenstrom und Prüfer.
+- Prüfzeitraum, Unternehmen, Abteilung, Prüfgrundlagen (Normen in einer eigenen Folgezeile), danach Mindestvolumenstrom und Prüfer.
 - Separates Logofeld rechts neben den Angaben, oberhalb der Tabelle.
 - Anzahl geprüft, OK, NOK und offen.
 - Etagenweise Tabelle: ID | Standort | Prüfdatum | l/min | Status.
@@ -134,7 +138,7 @@ IndexedDB: Datenbank notduschen-manager, Schema-Version 1, Object Store state. N
 
 ## Offline, Dateifreigabe und Datenschutz
 
-Service Worker speichert die App-Dateien inklusive QR-Bibliotheken. Nach erfolgreichem Cache-Aufbau sind lokale Kernfunktionen einschließlich PDF und QR offline vorgesehen. Beim Update muss die Cache-Version erhöht werden (aktuell notduschen-manager-v1.3.4).
+Service Worker speichert die App-Dateien inklusive QR-Bibliotheken. Nach erfolgreichem Cache-Aufbau sind lokale Kernfunktionen einschließlich PDF und QR offline vorgesehen. Beim Update muss die Cache-Version erhöht werden (aktuell notduschen-manager-v1.3.5).
 
 Nach PDF- oder JSON-Erzeugung zeigt die App einen Dateidialog. „Teilen – Outlook / Teams“ öffnet das native Teilen-Menü mit der tatsächlichen Datei, sofern Web Share API und Ziel-App dies unterstützen. Empfänger/Chat auswählen und Versand selbst bestätigen. Alternativ „In Dateien speichern / Download“ und manuell anhängen. Der tatsächliche Versand erfordert eine Verbindung; Unternehmensrichtlinien können die Freigabe einschränken.
 
@@ -154,6 +158,8 @@ Geräteverlust, Browser-/OS-Bereinigung und App-Löschung können Daten entferne
 | 1.3.2 | PDF-Logofeld, vereinfachte Tabelle und Monatstitel, QR-ID ohne Präfix, 30/60-s-Messdauer als Standard |
 | 1.3.3 | Kalenderbeginn 2027, direkter Monatsstart, eigenständiger Prüfmonat |
 | 1.3.4 | Abteilung statt Standort/Abteilung, private JSON mit Firmenangaben und Prüfername, gemeinsame Einstellungsseite mit einem Speichern-Button, QR-Scanner oben und sticky |
+
+| 1.3.5 | Prüfgrundlagen in Folgezeile, Auswahl gültiger Anlagen-IDs im QR-Dialog, laufenden Prüfentwurf mit Sicherheitsabfrage löschen |
 
 Die Historie dient der Versionsnachvollziehbarkeit; maßgeblich für die Bedienung sind die obigen aktuellen Abschnitte.
 

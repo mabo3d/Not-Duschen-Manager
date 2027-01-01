@@ -1,4 +1,4 @@
-# V1.3.4 – Test- und Freigabeplan
+# V1.3.5 – Test- und Freigabeplan
 
 Alle Tests mit synthetischen Anlagen, Firmenangaben, Logos, Prüfernamen und Messwerten durchführen. Keine privaten Daten im Repository, in Actions-Logs oder öffentlichen Testartefakten hinterlegen.
 
@@ -26,21 +26,22 @@ GitHub Actions prüft Syntax, Offline-Dateiliste, Stammdatenvalidierung und die 
 | NOK | Wert unter Grenzwert ohne Bemerkung ablehnen; mit Bemerkung speichern. |
 | Kalender | Navigation beginnt 2027; vorheriges Jahr gesperrt. Aktuellen/vergangenen offenen Monat direkt starten; Zukunftsmonat startet keine Prüfung. |
 | Monatszuordnung | Entwurf aus Kalender fortsetzen; fremden offenen Entwurf nicht überschreiben. Januarprüfung mit Februar-Messdatum bleibt Januar zugeordnet. |
+| Entwurf löschen | Backup erstellen, Abbruch der Sicherheitsabfrage prüfen; danach Löschen bestätigen. Nur der laufende Entwurf verschwindet, Archiv und Einstellungen bleiben erhalten. Monat erneut öffnen und aktuelle Anlagen-IDs kontrollieren. |
 | Historie | Archivierte Einzelprüfdaten, Volumenströme und historische Grenzwerte mit Originaldatensätzen vergleichen. |
 | Stammdateneditor | Hinzufügen, Umbenennen, Verschieben, Entfernen. ID unveränderlich; Entwurf und Archiv behalten Anlagenlisten. |
 | QR-Button | Im Prüfprotokoll unmittelbar ohne Scrollen erreichbar; beim Scrollen sichtbar, ohne Kopfzeile oder Inhalte unbrauchbar zu überdecken. |
 | QR-PNG | Etikett erzeugen, PNG exportieren; fremder Scanner liest ausschließlich die Anlagen-ID. |
-| QR-Scanner | Neuen Code, alten NDM:1:-Code und manuelle vollständige ID (auch Eingabetaste) testen; unbekannte ID ablehnen; Kamera beim Schließen beenden. |
+| QR-Scanner | Neuen Code, alten NDM:1:-Code und manuelle vollständige ID (auch Eingabetaste) testen; unbekannte ID ablehnen; Auswahl gültiger IDs aus dem Entwurf prüfen (auch bei abweichenden Stammdaten); Kamera beim Schließen beenden. |
 | Signierung | Keine Abfrage zu Prüfungsbeginn; beim Entwurf-PDF/Abschluss vorausgefüllten Namen prüfen und unterschreiben. Name bleibt als Standard erhalten. Messwertänderung entfernt alte Entwurfssignatur. |
 | Archivierung | Unvollständige Prüfung nicht abschließen; vollständige Prüfung signieren, archivieren und PDF erstellen; Archiv erneut exportieren ohne neue Unterschrift. |
-| PDF | Richtige Kopfzeile, Monatstitel, Prüfzeitraum, Abteilung, Prüfgrundlagen vor Mindestvolumenstrom, Logofeld rechts, ID/Standort/Prüfdatum/l/min/Status. Keine Spalten Rohvolumen/Timer und keine Messdauer im Kopf. |
+| PDF | Richtige Kopfzeile, Monatstitel, Prüfzeitraum, Abteilung, Prüfgrundlagen in eigener Folgezeile vor Mindestvolumenstrom, Logofeld rechts, ID/Standort/Prüfdatum/l/min/Status. Keine Spalten Rohvolumen/Timer und keine Messdauer im Kopf. |
 | PDF-Umbruch | Lange IDs, Raumbezeichnungen, Firmenangaben und Prüfgrundlagen; mehrere Seiten, Bemerkungen, Hinweise auf manuelle Messungen, Unterschrift und Fußzeile kontrollieren. |
 | Historische Daten | Firmenangaben/Grenzwert später ändern; archivierte Werte und gespeicherte Protokollgestaltung bleiben erhalten. |
 | Teilen | PDF, private JSON und Backup über iOS-Teilen an berechtigten Testempfänger übergeben; Outlook/Teams sowie manuellen Dateianhang testen. |
 | Offline | Nach „Offline bereit“ Flugmodus und WLAN aus, App beenden/neu öffnen; Prüfung, Timer, QR, Historie, Kalender, PDF und lokale Exporte testen. |
 | Vollbackup | Einstellungen, 60-s-Messungen, Prüfmonat, individuelle Daten, Entwurf und Archive exportieren/wiederherstellen; ungültige Dateien ablehnen. |
-| Upgrade | Backup vor Update; V1.3.3 → V1.3.4 unter gleicher URL, Daten erhalten, neuer Cache aktiv. Ältere Backups ohne duration/month/brand weiterhin testen. |
+| Upgrade | Backup vor Update; V1.3.4 → V1.3.5 unter gleicher URL, Daten erhalten, neuer Cache aktiv. Ältere Backups ohne duration/month/brand weiterhin testen. |
 
 ## Freigabestatus
 
-Die Tabelle ist eine Abnahme-Checkliste, keine Bestätigung bestandener Tests. Einzelne Nutzer-Rückmeldungen zu früheren Versionen sind vorhanden; eine vollständige dokumentierte Abnahme von V1.3.4 liegt noch nicht vor. Insbesondere reale iPhone-Bedienung, Kamera, Timer/Audio, PDF-Layout, IndexedDB und Offline-Neustart vor produktiver Nutzung prüfen. Ergebnisse mit Datum, iOS-Version, App-Version und Testgerät dokumentieren.
+Die Tabelle ist eine Abnahme-Checkliste, keine Bestätigung bestandener Tests. Einzelne Nutzer-Rückmeldungen zu früheren Versionen sind vorhanden; eine vollständige dokumentierte Abnahme von V1.3.5 liegt noch nicht vor. Insbesondere reale iPhone-Bedienung, Kamera, Timer/Audio, PDF-Layout, IndexedDB und Offline-Neustart vor produktiver Nutzung prüfen. Ergebnisse mit Datum, iOS-Version, App-Version und Testgerät dokumentieren.
