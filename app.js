@@ -100,7 +100,7 @@ function renderSettings(){
  bind('import',()=>{if(ready())$('restore').click()});
  bind('persist',async()=>{try{let ok=await navigator.storage?.persist?.();toast(ok?'Dauerhafter Speicher bestätigt':'Kein Speicherschutz bestätigt – Backup verwenden')}catch{toast('Speicherschutz nicht verfügbar')}});
 }
-function stopTimer(){if(timer){clearInterval(timer);timer=null}if(lock){lock.release().catch(()=>{});lock=null}}
+function stopTimer(){const run=timer;timer=null;if(run&&run.interval!=null)clearInterval(run.interval);const held=lock;lock=null;if(held){try{Promise.resolve(held.release()).catch(()=>{})}catch{}}}
 function beep(freq,duration){try{if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=freq;g.gain.value=.18;o.start();o.stop(audio.currentTime+duration)}catch{}}
 let activeMeasurementInterrupt=null;
 function measure(id){
@@ -108,11 +108,11 @@ function measure(id){
  const selectedDate=old?measurementDate(r,old):r.date;
  // Old volume is only prefilled when its measurement duration matches the selected default.
  show(`<div class="row"><small>${esc(d.floor)} · ${esc(d.id)}</small><button id="cancel">Schließen</button></div><h1>${esc(d.name)}</h1><label for="measurementdate">Prüfdatum dieser Messung</label><input id="measurementdate" type="date" value="${esc(selectedDate)}"><label for="duration">Messdauer</label><select id="duration"><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option></select><div class="timer"><strong id="seconds">${timerText(duration)}</strong><small id="phase">Messdauer</small></div><button id="start" class="primary">Timer starten</button><label id="volumeLabel" for="volume">Wassermenge in ${duration} Sekunden (Liter)</label><input id="volume" inputmode="decimal" placeholder="0,0" value="${old&&durationOf(old)===duration?esc(old.volume):''}"><div class="panel row"><span>Volumenstrom</span><b id="flow">– l/min</b></div><p id="status"></p><label for="note">Bemerkung</label><textarea id="note" rows="2" maxlength="500">${esc(old?.note||'')}</textarea><button id="apply" class="primary">Übernehmen</button><p class="muted">Grenzwert: ${fmt(r.threshold)} l/min. Bei manueller Eingabe wird kein vollständiger Timerlauf bestätigt.</p>`);
- const selector=$('duration');selector.value=String(duration);const identity=selector;
+ const selector=$('duration'),startButton=$('start'),phaseLabel=$('phase'),secondsLabel=$('seconds'),volumeInput=$('volume');selector.value=String(duration);const identity=selector;
  const alive=()=>!closed&&modal.open&&$('duration')===identity;
  const val=()=>{let t=$('volume').value.trim().replace(',','.');return /^\d+(\.\d{1,3})?$/.test(t)?Number(t):NaN};
  function update(){if(!alive())return;let v=val(),valid=Number.isFinite(v)&&v>=0&&v<=500,f=flowFor(v,duration);$('flow').textContent=valid?fmt(f)+' l/min':'– l/min';$('status').textContent=valid?(f>=r.threshold?'OK – Grenzwert erreicht':'NOK – Grenzwert unterschritten'):'';$('status').className=valid?(f>=r.threshold?'ok':'nok'):'';$('apply').disabled=!valid||!!timer||changing;$('volume').disabled=!!timer||changing;selector.disabled=!!timer||changing;$('start').disabled=changing}
- function reset(msg){stopTimer();completed=false;if(!alive())return;$('phase').textContent=msg;$('seconds').textContent=timerText(duration);$('start').textContent='Timer starten';update()}
+ function reset(msg){stopTimer();completed=false;if(!alive())return;phaseLabel.textContent=msg;secondsLabel.textContent=timerText(duration);startButton.textContent='Timer starten';update()}
  activeMeasurementInterrupt=()=>reset('Unterbrochen – bitte neu starten');
  const interrupt=activeMeasurementInterrupt;
  function onMeasurementClose(){if(modal.open&&$('duration')===identity)return;closed=true;modal.removeEventListener('close',onMeasurementClose);if(activeMeasurementInterrupt===interrupt)activeMeasurementInterrupt=null}
@@ -120,9 +120,33 @@ function measure(id){
  selector.onchange=async()=>{if(timer||changing)return;const next=Number(selector.value);if(!validDuration(next)){selector.value=String(duration);return}changing=true;update();const saved=await commit(s=>s.timerDuration=next);changing=false;if(!alive())return;if(saved){duration=next;completed=false;$('volume').value='';$('volumeLabel').textContent='Wassermenge in '+duration+' Sekunden (Liter)';reset('Messdauer')}else{selector.value=String(duration);update()}};
  $('volume').oninput=update;update();
  bind('cancel',()=>{closed=true;activeMeasurementInterrupt=null;close()});
- bind('start',async()=>{if(!alive()||changing)return;if(timer){reset('Abgebrochen');return}completed=false;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}const runDuration=duration;let start=performance.now(),phase=0,lastTick=start;$('start').textContent='Timer abbrechen';$('volume').value='';
- function tick(){if(!alive()){stopTimer();return}let n=performance.now();if(n-lastTick>1250){reset('Timer unterbrochen – bitte neu starten');return}lastTick=n;let t=(n-start)/1000;if(t<3){$('phase').textContent='Vorbereitung';$('seconds').textContent=timerText(Math.ceil(3-t))}else if(t<3+runDuration){if(!phase){phase=1;beep(900,.3)}$('phase').textContent='Messung läuft';$('seconds').textContent=timerText(Math.ceil(3+runDuration-t))}else{stopTimer();completed=true;beep(1100,.9);$('phase').textContent='Messung beendet';$('seconds').textContent='00:00';$('start').textContent='Timer erneut starten';update();$('volume').focus()}}
- timer=setInterval(tick,50);const run=timer;tick();update();try{let l=await navigator.wakeLock?.request('screen');if(timer===run&&alive())lock=l;else l?.release()}catch{}});
+ startButton.onclick=()=>{
+  if(!alive()||changing)return;
+  if(timer){reset('Abgebrochen');return}
+  completed=false;
+  const run={interval:null,duration,started:performance.now(),lastTick:0,signaled:false};
+  run.lastTick=run.started;timer=run;
+  function tick(){
+   if(timer!==run)return;
+   if(!alive()){stopTimer();return}
+   try{
+    const n=performance.now();
+    if(document.hidden||n-run.lastTick>1250){reset('Timer unterbrochen – bitte neu starten');return}
+    run.lastTick=n;
+    const t=(n-run.started)/1000;
+    if(t<3){phaseLabel.textContent='Vorbereitung';secondsLabel.textContent=timerText(Math.ceil(3-t));return}
+    if(!run.signaled){run.signaled=true;beep(900,.3)}
+    if(t<3+run.duration){phaseLabel.textContent='Messung läuft';secondsLabel.textContent=timerText(Math.ceil(3+run.duration-t));return}
+    stopTimer();completed=true;beep(1100,.9);phaseLabel.textContent='Messung beendet';secondsLabel.textContent='00:00';startButton.textContent='Timer erneut starten';update();try{volumeInput.focus()}catch{}
+   }catch(e){reset('Timerfehler – bitte neu starten');console.error('Timer',e)}
+  }
+  try{
+   startButton.textContent='Timer abbrechen';volumeInput.value='';phaseLabel.textContent='Vorbereitung';secondsLabel.textContent='00:03';update();
+   run.interval=setInterval(tick,50);tick();
+  }catch(e){reset('Timer konnte nicht gestartet werden');console.error('Timerstart',e);return}
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();Promise.resolve(audio.resume()).catch(()=>{})}catch{}
+  try{if(navigator.wakeLock?.request)Promise.resolve(navigator.wakeLock.request('screen')).then(l=>{if(timer===run&&alive())lock=l;else if(l)return l.release()}).catch(()=>{})}catch{}
+ };
  bind('apply',async()=>{let v=val(),note=$('note').value.trim(),date=$('measurementdate').value;if(!isDate(date))return alert('Gültiges Prüfdatum auswählen.');if(!Number.isFinite(v)||v<0||v>500||timer||changing)return;const flow=flowFor(v,duration);if(flow<r.threshold&&!note){alert('Bitte bei NOK eine Bemerkung eintragen.');$('note').focus();return}if(!completed&&!confirm('Ohne bestätigten Timerlauf als manuelle Messung übernehmen?'))return;changing=true;update();if(await commit(s=>{s.timerDuration=duration;s.draft.measurements[id]={volume:v,flow,note,duration,timerCompleted:completed,date,at:new Date().toISOString()};s.draft.signature='';s.draft.signedAt=null})){closed=true;activeMeasurementInterrupt=null;close();render();toast('Messwert gespeichert')}else{changing=false;update()}});
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){if(activeMeasurementInterrupt)activeMeasurementInterrupt();else stopTimer()}});
@@ -144,6 +168,7 @@ function validRecord(r,closed){return r&&typeof r.id==='string'&&/^\d{4}-\d{2}-\
 $('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024)throw Error('Datei zu groß');let b=JSON.parse(await f.text()),s=b.state;if(b.format!=='notduschen-backup'||b.version!==1||!s||!Number.isFinite(s.threshold)||s.threshold<=0||!Array.isArray(s.archive)||!s.archive.every(r=>validRecord(r,true))||(s.draft!==null&&!validRecord(s.draft,false)))throw Error('Ungültiges Backup');if('timerDuration' in s&&!validDuration(s.timerDuration))throw Error('Ungültige Timer-Einstellung im Backup');if('brand' in s&&!validBrand(s.brand))throw Error('Ungültige Firmenangaben im Backup');let a=s.assets??s.draft?.assets??s.archive[0]?.assets??[];if(!Array.isArray(a)||(a.length&&!validAssets(a)))throw Error('Ungültige Stammdaten im Backup');if(confirm('Alle aktuellen lokalen Protokolle und Stammdaten durch dieses Backup ersetzen?')){if(await commit(n=>{n.threshold=s.threshold;n.timerDuration=validDuration(s.timerDuration)?s.timerDuration:30;n.lastPerson=validPerson(s.lastPerson)?s.lastPerson:'';n.archive=s.archive;n.draft=s.draft;normalizeDraft(n.draft);n.brand=validBrand(s.brand)?s.brand:defaultBrand();n.assets=cleanAssets(a)})){navigate('home');toast('Backup wiederhergestellt')}}}catch(e){alert('Import fehlgeschlagen: '+e.message)}finally{e.target.value=''}};
 $('masterfile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>3*1024*1024)throw Error('Datei zu groß');let b=JSON.parse(await f.text());if(!validPrivateMaster(b))throw Error('Ungültige Stammdatendatei, Firmenangaben, Prüfername oder doppelte IDs');const extras=[('brand' in b)?'Firmenangaben, Abteilung, Logo und Prüfgrundlagen':'',('lastPerson' in b)?'Standard-Prüfername':''].filter(Boolean);if(!confirm(`${b.assets.length} Notduschen${extras.length?' sowie '+extras.join(' und '):''} für zukünftige Protokolle importieren? Bestehende Protokolle bleiben unverändert.`))return;if(await commit(s=>applyPrivateMaster(s,b))){render();toast('Stammdaten lokal importiert')}}catch(e){alert('Import fehlgeschlagen: '+e.message)}finally{e.target.value=''}};
 function downloadBlob(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function connection(){$('offline').textContent=!navigator.onLine?(cacheReady?'Offline bereit':'Offline'):(cacheReady?'Offline bereit':'Online')}
+const APP_VERSION='1.3.7';
+function connection(){$('offline').textContent=(!navigator.onLine?(cacheReady?'Offline bereit':'Offline'):(cacheReady?'Offline bereit':'Online'))+' · V'+APP_VERSION}
 window.addEventListener('online',connection);window.addEventListener('offline',connection);bind('home',()=>navigate('home'));
-(async()=>{try{db=await openDB();state=await read();if(!state){state={threshold:30,timerDuration:30,lastPerson:'',draft:null,archive:[],assets:[]};await write(state)}else if(!Array.isArray(state.assets)){let a=state.draft?.assets??state.archive[0]?.assets??[];state.assets=validAssets(a)?cleanAssets(a):[];await write(state)}if(state.draft){normalizeDraft(state.draft);await write(state)}render();connection();if('serviceWorker'in navigator){try{await navigator.serviceWorker.register('./service-worker.js');await navigator.serviceWorker.ready;cacheReady=true;connection()}catch(e){$('offline').textContent='Offline-Cache fehlt'}}else $('offline').textContent='HTTPS nötig'}catch(e){main.innerHTML='<h1>Datenbank nicht verfügbar</h1><p>Bitte die App in Safari über HTTPS öffnen. '+esc(e.message)+'</p>'}})();
+(async()=>{try{db=await openDB();state=await read();if(!state){state={threshold:30,timerDuration:30,lastPerson:'',draft:null,archive:[],assets:[]};await write(state)}else if(!Array.isArray(state.assets)){let a=state.draft?.assets??state.archive[0]?.assets??[];state.assets=validAssets(a)?cleanAssets(a):[];await write(state)}if(state.draft){normalizeDraft(state.draft);await write(state)}render();connection();if('serviceWorker'in navigator){try{await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;cacheReady=true;connection()}catch(e){$('offline').textContent='Offline-Cache fehlt'}}else $('offline').textContent='HTTPS nötig'}catch(e){main.innerHTML='<h1>Datenbank nicht verfügbar</h1><p>Bitte die App in Safari über HTTPS öffnen. '+esc(e.message)+'</p>'}})();
