@@ -16,11 +16,29 @@ function v13HistoryList(){
 }
 const CALENDAR_START_YEAR=2027;
 function calendarYear(year){return Math.max(CALENDAR_START_YEAR,year)}
+function calendarMatches(r,key){return r.month?r.month===key:reportDates(r).some(d=>d.startsWith(key))}
+function calendarDraftMatches(r,key){return !!r&&(r.month?r.month===key:r.date.startsWith(key)||reportDates(r).some(d=>d.startsWith(key)))}
+async function openCalendarMonth(key,year){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(key)||key<'2027-01')return;
+ const records=state.archive.filter(r=>calendarMatches(r,key));
+ if(calendarDraftMatches(state.draft,key)){
+  if(state.draft.sessionDay!==today()&&!await commit(s=>{preserveDates(s.draft);s.draft.date=today();s.draft.sessionDay=today()}))return;
+  navigate('overview');return;
+ }
+ if(records.length){
+  show('<div class="row"><h2>'+esc(key)+'</h2><button id="cancel">Schließen</button></div>'+records.map((r,i)=>'<button class="secondary" data-rec="'+i+'">'+reportPeriod(r)+' · '+esc(r.person)+'</button>').join(''));
+  bind('cancel',close);modal.querySelectorAll('[data-rec]').forEach(x=>x.onclick=()=>{close();viewArchive(records[+x.dataset.rec])});return;
+ }
+ if(key>today().slice(0,7)){toast('Dieser Monat ist noch geplant.');return}
+ if(state.draft){alert('Ein anderes Prüfprotokoll ist noch offen. Bitte zuerst abschließen. Es wird nichts überschrieben.');return}
+ if(!state.assets.length){alert('Bitte zuerst Anlagenstammdaten importieren.');navigate('settings');return}
+ if(await commit(s=>{s.draft={id:crypto.randomUUID(),month:key,date:today(),sessionDay:today(),person:s.lastPerson||'',signature:'',threshold:s.threshold,assets:structuredClone(s.assets),measurements:{},created:new Date().toISOString()}})){navigate('overview')}
+}
 function v13Calendar(year=new Date().getFullYear()){
  year=calendarYear(year);
- main.innerHTML='<h1>Prüfkalender</h1><div class="row"><button id="prevyear" '+(year===CALENDAR_START_YEAR?'disabled':'')+'>‹</button><b>'+year+'</b><button id="nextyear">›</button></div><p class="muted">Monatliche Übersicht nach Prüfdatum; keine automatische Aussage zur Vollständigkeit des Anlagenbestands.</p><div class="calendargrid">'+Array.from({length:12},(_,i)=>{let key=year+'-'+String(i+1).padStart(2,'0'),rs=state.archive.filter(r=>reportDates(r).some(d=>d.startsWith(key))),draft=(state.draft&&(state.draft.date.startsWith(key)||reportDates(state.draft).some(d=>d.startsWith(key)))),future=key>today().slice(0,7);return '<button class="tile '+(rs.length?'ok':draft?'':'offen')+'" data-month="'+key+'"><b>'+new Date(year,i,1).toLocaleString('de-DE',{month:'short'})+'</b><small>'+(rs.length?rs.length+' archiviert':draft?'Entwurf':future?'Geplant':'Offen')+'</small></button>'}).join('')+'</div>';
+ main.innerHTML='<h1>Prüfkalender</h1><div class="row"><button id="prevyear" '+(year===CALENDAR_START_YEAR?'disabled':'')+'>‹</button><b>'+year+'</b><button id="nextyear">›</button></div><p class="muted">Monatliche Übersicht nach Prüfdatum; keine automatische Aussage zur Vollständigkeit des Anlagenbestands.</p><div class="calendargrid">'+Array.from({length:12},(_,i)=>{let key=year+'-'+String(i+1).padStart(2,'0'),rs=state.archive.filter(r=>calendarMatches(r,key)),draft=calendarDraftMatches(state.draft,key),future=key>today().slice(0,7);return '<button class="tile '+(rs.length?'ok':draft?'':'offen')+'" data-month="'+key+'"><b>'+new Date(year,i,1).toLocaleString('de-DE',{month:'short'})+'</b><small>'+(draft?'Entwurf fortsetzen':rs.length?rs.length+' archiviert':future?'Geplant':'Offen · Start')+'</small></button>'}).join('')+'</div>';
  bind('prevyear',()=>{if(year>CALENDAR_START_YEAR)v13Calendar(year-1)});bind('nextyear',()=>v13Calendar(year+1));
- main.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>{let rs=state.archive.filter(r=>reportDates(r).some(d=>d.startsWith(b.dataset.month)));show('<div class="row"><h2>'+esc(b.dataset.month)+'</h2><button id="cancel">Schließen</button></div>'+rs.map((r,i)=>'<button class="secondary" data-rec="'+i+'">'+reportPeriod(r)+' · '+esc(r.person)+'</button>').join('')+(!rs.length?'<p>Kein archiviertes Protokoll.</p>':''));bind('cancel',close);modal.querySelectorAll('[data-rec]').forEach(x=>x.onclick=()=>{close();viewArchive(rs[+x.dataset.rec])})});
+ main.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>openCalendarMonth(b.dataset.month,year));
 }
 function v13Editor(){
  main.innerHTML='<h1>Stammdateneditor</h1><p class="muted">Änderungen gelten nur für neue Protokolle. Anlagen-ID bleibt bei Umbenennung unverändert.</p><button id="addasset" class="primary">Notdusche hinzufügen</button>'+state.assets.map(a=>'<div class="panel row"><div><b>'+esc(a.name)+'</b><br><small>'+esc(a.floor+' · '+a.id)+'</small></div><button data-edit="'+esc(a.id)+'">Bearbeiten</button></div>').join('');
