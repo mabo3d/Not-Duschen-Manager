@@ -1,6 +1,6 @@
-# Not-Duschen Manager V1.3.6
+# Not-Duschen Manager V1.3.7
 
-Installierbare iPhone-Web-App (PWA) zur monatlichen Dokumentation von Körpernotduschen. Die App arbeitet clientseitig, ohne Benutzerkonto, Backend, CDN oder Build-Schritt. Diese Dokumentation beschreibt den Entwicklungsstand V1.3.6; der tatsächlich veröffentlichte Stand ist im GitHub-Pages-Deployment ersichtlich.
+Installierbare iPhone-Web-App (PWA) zur monatlichen Dokumentation von Körpernotduschen. Die App arbeitet clientseitig, ohne Benutzerkonto, Backend, CDN oder Build-Schritt. Diese Dokumentation beschreibt den Entwicklungsstand V1.3.7; der tatsächlich veröffentlichte Stand ist im GitHub-Pages-Deployment ersichtlich.
 
 **App:** https://mabo3d.github.io/Not-Duschen-Manager/
 
@@ -44,7 +44,7 @@ Bei Fortsetzung eines Entwurfs an einem neuen Tag wird das aktuelle Datum für w
 
 Status: Offen (noch nicht geprüft), OK (Volumenstrom mindestens so hoch wie der im Protokoll gespeicherte Grenzwert), NOK (Grenzwert unterschritten). OK/NOK beurteilt ausschließlich den Volumenstrom und bescheinigt keine vollständige Funktions- oder Normkonformitätsprüfung.
 
-Timer im Vordergrund betreiben. Hintergrundwechsel oder größere Ausführungsunterbrechungen führen zum Abbruch; Messung neu starten. Bildschirm-Wachhaltung (Wake Lock) und Töne sind abhängig von Browser, iOS und Geräteeinstellungen und vor Einsatz zu testen.
+Beim Timerstart muss sofort 00:03 mit der Phase Vorbereitung erscheinen. Bei einer Timerfehlermeldung neu starten; eine unterbrochene Messung zählt nicht als vollständig bestätigter Timerlauf. Die App-Version steht oben neben dem Offline-Status. Timer im Vordergrund betreiben. Hintergrundwechsel oder größere Ausführungsunterbrechungen führen zum Abbruch; Messung neu starten. Bildschirm-Wachhaltung (Wake Lock) und Töne sind abhängig von Browser, iOS und Geräteeinstellungen und vor Einsatz zu testen.
 
 ### Prüfentwurf löschen und neu beginnen
 
@@ -138,7 +138,7 @@ IndexedDB: Datenbank notduschen-manager, Schema-Version 1, Object Store state. N
 
 ## Offline, Dateifreigabe und Datenschutz
 
-Service Worker speichert die App-Dateien inklusive QR-Bibliotheken. Nach erfolgreichem Cache-Aufbau sind lokale Kernfunktionen einschließlich PDF und QR offline vorgesehen. Beim Update muss die Cache-Version erhöht werden (aktuell notduschen-manager-v1.3.6).
+Service Worker speichert die App-Dateien inklusive QR-Bibliotheken. Nach erfolgreichem Cache-Aufbau sind lokale Kernfunktionen einschließlich PDF und QR offline vorgesehen. Beim Update muss die Cache-Version erhöht werden (aktuell notduschen-manager-v1.3.7).
 
 Nach PDF- oder JSON-Erzeugung zeigt die App einen Dateidialog. „Teilen – Outlook / Teams“ öffnet das native Teilen-Menü mit der tatsächlichen Datei, sofern Web Share API und Ziel-App dies unterstützen. Empfänger/Chat auswählen und Versand selbst bestätigen. Alternativ „In Dateien speichern / Download“ und manuell anhängen. Der tatsächliche Versand erfordert eine Verbindung; Unternehmensrichtlinien können die Freigabe einschränken.
 
@@ -162,6 +162,8 @@ Geräteverlust, Browser-/OS-Bereinigung und App-Löschung können Daten entferne
 | 1.3.5 | Prüfgrundlagen in Folgezeile, Auswahl gültiger Anlagen-IDs im QR-Dialog, laufenden Prüfentwurf mit Sicherheitsabfrage löschen |
 
 | 1.3.6 | Fehlerkorrektur: Timer nach QR-Eingabe, ID-Auswahl oder Kamerascan; direkter Dialogwechsel ohne verzögertes Schließereignis |
+
+| 1.3.7 | Robuste Timerzustände, sofort sichtbarer Vorlauf, Abbruch und Fehlerbehandlung, Versionsanzeige und frischer Offline-Cache |
 
 Die Historie dient der Versionsnachvollziehbarkeit; maßgeblich für die Bedienung sind die obigen aktuellen Abschnitte.
 
